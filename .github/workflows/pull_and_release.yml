@@ -19,6 +19,7 @@ jobs:
         run: |
           echo "
           aarch64-apple-darwin.zip
+          x86_64-apple-darwin.zip
           x86_64-unknown-linux-gnu.zip
           aarch64-unknown-linux-gnu.zip
           x86_64-pc-windows-msvc.zip
