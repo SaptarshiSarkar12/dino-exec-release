@@ -54,6 +54,6 @@ jobs:
           done
       - name: Create release
         run: |
-          gh release create "deno-executables-$(date +%Y-%m-%d)" release/deno-* --title "Deno Executables $(date +%Y-%m-%d)" --notes "Automated release of Deno executables."
+          gh release create "deno-executables-$(date +%Y-%b-%d)" release/deno-* --title "Deno Executables $(date +%Y-%b-%d)" --notes "Automated release of Deno executables."
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
