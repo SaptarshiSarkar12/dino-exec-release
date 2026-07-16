@@ -1,6 +1,8 @@
 name: Pull deno and release unzipped executables
 
 on:
+  schedule:
+    - cron: "0 0 * * 0"  # every Sunday at 00:00 UTC
   workflow_dispatch:
 
 jobs:
@@ -25,15 +27,28 @@ jobs:
           for file in *.zip; do
             unzip -o "$file" -d "${file%.zip}"
           done
-      - name: Create release artifacts
+      - name: Prepare release folder
+        shell: bash
         run: |
           mkdir -p release
           for dir in */; do
             if [ -d "$dir" ]; then
-              cp "$dir/deno" "release/deno-${dir%/}"
+              if [ -f "$dir/deno" ]; then
+                # Unix/macOS/Linux builds
+                cp "$dir/deno" "release/deno-${dir%/}"
+              elif [ -f "$dir/deno.exe" ]; then
+                # Windows builds
+                cp "$dir/deno.exe" "release/deno-${dir%/}.exe"
+              fi
             fi
           done
-          chmod +x release/deno-*
+          # Mark only non-Windows binaries as executable
+          for f in release/deno-*; do
+            case "$f" in
+              *.exe) : ;;   # skip Windows exe
+              *) chmod +x "$f" ;;
+            esac
+          done
       - name: Create release
         run: |
           gh release create "deno-executables-$(date +%Y%m%d)" release/deno-* --title "Deno Executables $(date +%Y%m%d)" --notes "Automated release of Deno executables."
