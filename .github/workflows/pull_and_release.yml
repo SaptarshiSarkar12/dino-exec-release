@@ -1,0 +1,41 @@
+name: Pull deno and release unzipped executables
+
+on:
+  workflow_dispatch:
+
+jobs:
+  pull_unzip_release:
+    name: Pull, unzip and release deno executables
+    runs-on: ubuntu-slim
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download Deno latest releases
+        run: |
+          echo "
+          aarch64-apple-darwin.zip
+          x86_64-unknown-linux-gnu.zip
+          aarch64-unknown-linux-gnu.zip
+          x86_64-pc-windows-msvc.zip
+          aarch64-pc-windows-msvc.zip
+          " | xargs -n1 -P5 -I{} curl -sSL -O https://github.com/denoland/deno/releases/latest/download/deno-{}
+      - name: Unzip Deno executables
+        run: |
+          for file in *.zip; do
+            unzip -o "$file" -d "${file%.zip}"
+          done
+      - name: Create release artifacts
+        run: |
+          mkdir -p release
+          for dir in */; do
+            if [ -d "$dir" ]; then
+              cp "$dir/deno" "release/deno-${dir%/}"
+            fi
+          done
+          chmod +x release/deno-*
+      - name: Create release
+        run: |
+          gh release create "deno-executables-$(date +%Y%m%d)" release/deno-* --title "Deno Executables $(date +%Y%m%d)" --notes "Automated release of Deno executables."
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
